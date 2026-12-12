@@ -169,6 +169,6 @@ ruff check . && pytest && pytest --nbmake modulos/
 
 ## Licencia
 
-[MIT](LICENSE) © 2026 Andres De La Torre F.. Puedes usar, copiar y modificar el
+[MIT](LICENSE) © 2026 Andres De La Torre F. Puedes usar, copiar y modificar el
 código siempre que conserves el aviso de autor y la licencia.
 NovaTech y sus documentos son inventados; solo están como caso de ejemplo.
