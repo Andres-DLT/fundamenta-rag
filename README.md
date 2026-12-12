@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Andres-DLT/fundamenta-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/Andres-DLT/fundamenta-rag/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
-[![Licencia: propietaria](https://img.shields.io/badge/licencia-propietaria-lightgrey)](LICENSE)
+[![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
 
 Un motor RAG (*Retrieval-Augmented Generation*) escrito desde cero en Python, sin
 frameworks. Le das una carpeta de documentos (PDF, Markdown o texto) y responde
@@ -169,6 +169,6 @@ ruff check . && pytest && pytest --nbmake modulos/
 
 ## Licencia
 
-Código propietario, todos los derechos reservados: puede consultarse para evaluarlo,
-pero cualquier otro uso requiere una licencia del autor (ver [LICENSE](LICENSE)).
+[MIT](LICENSE) © 2026 Andrés De La Torre Flores. Puedes usar, copiar y modificar el
+código siempre que conserves el aviso de autor y la licencia.
 NovaTech y sus documentos son inventados; solo están como caso de ejemplo.

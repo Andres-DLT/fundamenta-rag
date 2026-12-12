@@ -7,7 +7,7 @@ name = "fundamenta"
 version = "1.2.0"
 description = "Motor RAG construido desde cero: respuestas fundamentadas en la documentación de su organización, con citas verificables."
 readme = "README.md"
-license = "LicenseRef-Proprietary"
+license = "MIT"
 requires-python = ">=3.11"
 authors = [{ name = "Andrés de la Torre Flores" }]
 keywords = ["rag", "llm", "embeddings", "bm25", "retrieval", "knowledge-base", "search"]
