@@ -283,6 +283,9 @@
   function renderSources(sources) {
     const container = $("sources");
     container.replaceChildren();
+    // Las puntuaciones de la fusión híbrida (RRF) son números pequeños sin escala propia:
+    // se muestran relativas al fragmento más relevante.
+    const top = Math.max(...sources.map((s) => s.score || 0)) || 1;
     for (const source of sources) {
       const item = document.createElement("div");
       item.className = "source";
@@ -291,7 +294,7 @@
       head.className = "source-head";
       const num = Object.assign(document.createElement("span"), { className: "source-num", textContent: `[${source.number}]` });
       const label = Object.assign(document.createElement("span"), { className: "source-label", textContent: source.label });
-      const score = Object.assign(document.createElement("span"), { className: "source-score", textContent: `relevancia ${source.score.toFixed(3)}` });
+      const score = Object.assign(document.createElement("span"), { className: "source-score", textContent: `relevancia ${Math.round(((source.score || 0) / top) * 100)} %`, title: `Puntuación de búsqueda: ${(source.score || 0).toFixed(3)}` });
       head.append(num, label, score);
       const details = document.createElement("details");
       details.append(

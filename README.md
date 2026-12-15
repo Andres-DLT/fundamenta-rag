@@ -9,6 +9,10 @@ frameworks. Le das una carpeta de documentos (PDF, Markdown o texto) y responde
 preguntas sobre ellos citando de dónde sale cada dato. Si la respuesta no está en los
 documentos, lo dice en vez de inventarla.
 
+**Demo en vivo:** [andres-dlt.github.io/fundamenta-rag](https://andres-dlt.github.io/fundamenta-rag/). La búsqueda
+corre en el navegador (la primera visita descarga el modelo de embeddings, unos segundos) y la respuesta redactada
+la genera una función en Vercel. Si el modelo de lenguaje tarda, se muestran los fragmentos relevantes.
+
 Lo construí por partes, y cada parte tiene su módulo en `modulos/` con una explicación,
 un cuaderno que se puede ejecutar y sus pruebas, para poder seguir cómo funciona cada
 pieza.

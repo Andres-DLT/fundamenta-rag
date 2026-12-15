@@ -116,9 +116,10 @@ class OllamaLLM:
 class TransientLLMError(LLMError):
     """Error pasajero del proveedor (saturación, límite de uso, fallo temporal)."""
 
-    def __init__(self, message: str, status: int | None = None) -> None:
+    def __init__(self, message: str, status: int | None = None, timed_out: bool = False) -> None:
         super().__init__(message)
         self.status = status
+        self.timed_out = timed_out
 
 
 # Códigos que indican que conviene reintentar o pasar a otro modelo. El 404 suele
@@ -156,7 +157,7 @@ class OpenAICompatibleLLM:
         api_key: str,
         label: str = "LLM",
         fallback_models: tuple[str, ...] = (),
-        timeout: float = 30.0,
+        timeout: float = 20.0,
         deadline: float = 50.0,
         retry_delay: float = 1.5,
     ) -> None:
@@ -184,7 +185,9 @@ class OpenAICompatibleLLM:
                     return self._complete(model, system, prompt, min(self.timeout, remaining))
                 except TransientLLMError as error:
                     failures.append(f"{model}: {error}")
-                    if error.status == 404:
+                    # Un modelo retirado (404) o lento (timeout) no se reintenta: se pasa
+                    # al siguiente, así los de respaldo tienen tiempo de responder.
+                    if error.status == 404 or error.timed_out:
                         break
                     if attempt + 1 < tries:
                         time.sleep(min(self.retry_delay, max(0.0, remaining - 2)))
@@ -217,7 +220,11 @@ class OpenAICompatibleLLM:
                 raise TransientLLMError(text, error.code) from error
             raise LLMError(text) from error
         except (urllib.error.URLError, TimeoutError) as error:
-            raise TransientLLMError(f"No se pudo contactar con {self.label}: {error}") from error
+            reason = getattr(error, "reason", error)
+            timed_out = isinstance(reason, TimeoutError) or "timed out" in str(reason)
+            raise TransientLLMError(
+                f"No se pudo contactar con {self.label}: {error}", timed_out=timed_out
+            ) from error
 
         choice = body["choices"][0]
         if choice.get("finish_reason") == "content_filter":

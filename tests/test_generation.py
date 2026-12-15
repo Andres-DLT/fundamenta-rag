@@ -2,7 +2,8 @@
 
 import json
 import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
+import time
+from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 from types import SimpleNamespace
 
 import pytest
@@ -241,8 +242,11 @@ def test_openai_compatible_llm_reports_errors(status, payload, message):
         close()
 
 
-def _serve_sequence(responses):
-    """Servidor local que responde a cada petición con el siguiente `(código, cuerpo)`."""
+def _serve_sequence(responses, **llm_options):
+    """Servidor local que responde a cada petición con el siguiente `(código, cuerpo)`.
+
+    `("lento", segundos)` hace esperar la respuesta para simular un modelo que no contesta a tiempo.
+    """
     requested = []
     pending = list(responses)
 
@@ -251,6 +255,9 @@ def _serve_sequence(responses):
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             requested.append(body["model"])
             status, payload = pending.pop(0)
+            if status == "lento":
+                time.sleep(payload)
+                return
             data = json.dumps(payload).encode()
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
@@ -260,7 +267,7 @@ def _serve_sequence(responses):
         def log_message(self, *args):
             pass
 
-    server = HTTPServer(("127.0.0.1", 0), Handler)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     llm = OpenAICompatibleLLM(
         model="principal",
@@ -269,6 +276,7 @@ def _serve_sequence(responses):
         api_key="clave",
         label="Prueba",
         retry_delay=0,
+        **llm_options,
     )
     return llm, requested, server
 
@@ -285,6 +293,17 @@ def test_openai_compatible_llm_retries_and_falls_back_when_busy():
         server.shutdown()
 
     assert requested == ["principal", "principal", "respaldo-1"]
+
+
+def test_openai_compatible_llm_moves_on_when_a_model_times_out():
+    llm, requested, server = _serve_sequence([("lento", 1.5), OK], timeout=0.5, deadline=10)
+    try:
+        assert llm.generate("sistema", "pregunta") == "Hola [1]"
+    finally:
+        server.shutdown()
+
+    # El modelo lento no se reintenta: se pasa directo al de respaldo.
+    assert requested == ["principal", "respaldo-1"]
 
 
 def test_openai_compatible_llm_skips_retired_models():
