@@ -19,7 +19,8 @@ En ningún caso se necesita GPU.
 
 | Variable | Descripción | Por defecto |
 |---|---|---|
-| `FUNDAMENTA_PASSWORD` | Contraseña de acceso a la interfaz y a la API. **Recomendada** en cualquier despliegue público. | sin contraseña |
+| `FUNDAMENTA_PASSWORD` | Contraseña de acceso a la interfaz y a la API. Opcional: sin ella la demo es pública y solo la limita `FUNDAMENTA_RATE_LIMIT`, así que cualquiera puede gastar la cuota de la clave del LLM. | sin contraseña |
+| `FUNDAMENTA_PUBLIC` | Con `1`, la función de generación ignora `FUNDAMENTA_PASSWORD` y la demo queda abierta, sin tener que borrar la contraseña. | `0` |
 | `FUNDAMENTA_LLM` | `none` (modo extractivo), `claude[:<modelo>]`, `gemini[:<modelo>]`, `openai:<modelo>`, `ollama:<modelo>` o `compatible:<modelo>` | `none` |
 | `ANTHROPIC_API_KEY` | Clave de la API de Anthropic, necesaria con `FUNDAMENTA_LLM=claude` | — |
 | `GEMINI_API_KEY` / `OPENAI_API_KEY` | Clave de Google Gemini u OpenAI, con `gemini` u `openai` | — |
@@ -50,7 +51,7 @@ flowchart LR
 El navegador solo envía la pregunta y los números de los fragmentos: la función los
 reconstruye a partir de los mismos documentos, de modo que no puede usarse para enviar
 textos arbitrarios al modelo. La clave de Anthropic permanece en Vercel y la función
-exige la contraseña de acceso.
+exige la contraseña de acceso si está configurada.
 
 **1. Página web (GitHub Pages).** El flujo `.github/workflows/pages.yml` genera la web
 con `scripts/build_web.py` y la publica en cada cambio de la rama principal, en
@@ -71,7 +72,8 @@ responde en modo extractivo.
 
 1. Cree una cuenta en [vercel.com](https://vercel.com) con su cuenta de GitHub.
 2. *Add New > Project*, importe el repositorio y, en *Environment Variables*, añada:
-   - `FUNDAMENTA_PASSWORD`: la contraseña que compartirá con las personas invitadas.
+   - `FUNDAMENTA_PASSWORD` (opcional): la contraseña que compartirá con las personas
+     invitadas. Sin ella, la página entra directo.
    - `ANTHROPIC_API_KEY` o `GEMINI_API_KEY`: la clave del paso anterior. La función
      elige el proveedor según la clave configurada.
    - `FUNDAMENTA_ALLOWED_ORIGIN` (recomendada): `https://<usuario>.github.io`.
@@ -80,7 +82,7 @@ responde en modo extractivo.
 **4. Conexión.** En GitHub, *Settings > Secrets and variables > Actions > Variables*,
 cree la variable `FUNDAMENTA_GENERATION_URL` con la dirección de la función y vuelva a
 ejecutar el flujo *Web* (*Actions > Web > Run workflow*). La página pedirá la
-contraseña y las respuestas pasarán a redactarse con el modelo de lenguaje.
+contraseña (si la configuró) y las respuestas pasarán a redactarse con el modelo de lenguaje.
 
 Variables opcionales de la función: `FUNDAMENTA_LLM` (por defecto, el proveedor de la
 clave configurada; por ejemplo `gemini:<modelo>` para usar otro modelo, o varios

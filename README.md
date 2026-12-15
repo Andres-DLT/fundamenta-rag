@@ -104,7 +104,7 @@ for source in answer.sources:
 
 ## Despliegue
 
-Hay tres formas, todas con contraseña y un límite de preguntas por cliente:
+Hay tres formas, todas con un límite de preguntas por cliente y contraseña opcional:
 
 - Una versión web gratis: la búsqueda corre en el navegador y la respuesta la redacta
   un LLM desde una función sin servidor (GitHub Pages + Vercel).

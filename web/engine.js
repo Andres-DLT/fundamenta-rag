@@ -221,7 +221,14 @@
 
     async requiresPassword() {
       const index = await loadIndex();
-      return Boolean(index.generation) && !password;
+      if (!index.generation || password) return false;
+      // La función dice si tiene contraseña: sin ella, la página entra directo
+      try {
+        await callGeneration(index, { check: true });
+        return false;
+      } catch (error) {
+        return Boolean(error.unauthorized);
+      }
     },
 
     async login(candidate) {

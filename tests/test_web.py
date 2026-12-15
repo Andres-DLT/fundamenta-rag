@@ -90,9 +90,20 @@ def ask_payload(service, **overrides):
     } | overrides
 
 
-def test_service_requires_a_password(chunks):
-    with pytest.raises(ValueError):
-        GenerationService(chunks, FakeLLM("x"), password="")
+def test_service_without_password_is_open(chunks):
+    service = GenerationService(chunks, FakeLLM("x"), password="")
+    assert service.handle({"check": True}, "", "cliente") == (204, None)
+    assert service.handle({"check": True}, "cualquiera", "cliente") == (204, None)
+
+
+def test_public_flag_ignores_the_password(monkeypatch):
+    from fundamenta.web import _configured_password
+
+    monkeypatch.setenv("FUNDAMENTA_PASSWORD", "secreta")
+    monkeypatch.delenv("FUNDAMENTA_PUBLIC", raising=False)
+    assert _configured_password() == "secreta"
+    monkeypatch.setenv("FUNDAMENTA_PUBLIC", "1")
+    assert _configured_password() == ""
 
 
 def test_service_checks_the_password(chunks):
@@ -232,8 +243,8 @@ def test_function_handles_preflight_and_errors(function_url):
     assert error.value.code == 405
 
 
-def test_function_reports_missing_configuration(function_app, monkeypatch):
-    monkeypatch.delenv("FUNDAMENTA_PASSWORD", raising=False)
+def test_function_reports_missing_configuration(function_app, monkeypatch, tmp_path):
+    monkeypatch.setenv("FUNDAMENTA_DATA", str(tmp_path / "no-existe"))
     monkeypatch.setenv("FUNDAMENTA_LLM", "none")
     function_app._service = None
     environ = {"PATH_INFO": "/api/answer", "REQUEST_METHOD": "POST"}
@@ -241,4 +252,4 @@ def test_function_reports_missing_configuration(function_app, monkeypatch):
     status, data = function_app.dispatch(environ)
 
     assert status == 500
-    assert "FUNDAMENTA_PASSWORD" in data["error"]
+    assert "mal configurado" in data["error"]

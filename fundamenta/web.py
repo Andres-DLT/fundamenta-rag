@@ -122,12 +122,20 @@ def answer_from_ids(
     return AnswerGenerator(llm, organization=organization).answer(question, results)
 
 
+def _configured_password() -> str:
+    """Contraseña de acceso; con FUNDAMENTA_PUBLIC=1 la demo queda abierta sin borrarla."""
+    if os.environ.get("FUNDAMENTA_PUBLIC", "").strip().lower() in {"1", "true", "si", "sí", "yes"}:
+        return ""
+    return os.environ.get("FUNDAMENTA_PASSWORD", "")
+
+
 class GenerationService:
     """Lógica de la función de generación, independiente de la plataforma que la aloje.
 
     `handle` recibe el cuerpo JSON de la petición, la contraseña enviada por el
     navegador y un identificador del cliente, y devuelve `(código HTTP, respuesta)`.
-    Con `{"check": true}` solo comprueba la contraseña (204 si es correcta).
+    Con `{"check": true}` solo comprueba la contraseña (204 si es correcta o si el
+    servicio no tiene contraseña).
     """
 
     def __init__(
@@ -139,11 +147,10 @@ class GenerationService:
         rate_limit: int = 20,
         max_fragments: int = 8,
     ) -> None:
-        if not password:
-            raise ValueError("Falta configurar FUNDAMENTA_PASSWORD")
         self.chunks = chunks
         self.llm = llm
-        self.password = password.encode("utf-8")
+        # Sin contraseña, la demo queda abierta y solo la protege el límite por cliente
+        self.password = password.encode("utf-8") if password else None
         self.organization = organization
         self.max_fragments = max_fragments
         self.fingerprint = corpus_fingerprint(chunks)
@@ -157,7 +164,7 @@ class GenerationService:
         return cls(
             chunks=load_chunks(data),
             llm=get_llm(os.environ.get("FUNDAMENTA_LLM") or default_llm_name()),
-            password=os.environ.get("FUNDAMENTA_PASSWORD", ""),
+            password=_configured_password(),
             organization=os.environ.get("FUNDAMENTA_ORGANIZATION", default_organization),
             rate_limit=int(os.environ.get("FUNDAMENTA_RATE_LIMIT", "20")),
         )
@@ -166,7 +173,9 @@ class GenerationService:
         # El límite se aplica antes que la contraseña para frenar los intentos de adivinarla
         if not self.limiter.allow(client):
             return 429, {"error": "Demasiadas preguntas seguidas. Espere un momento."}
-        if not hmac.compare_digest(password.encode("utf-8"), self.password):
+        if self.password is not None and not hmac.compare_digest(
+            password.encode("utf-8"), self.password
+        ):
             return 401, {"error": "Contraseña incorrecta"}
         if payload.get("check"):
             return 204, None

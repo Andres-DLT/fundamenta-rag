@@ -4,7 +4,8 @@ Recibe en `POST /api/answer` la pregunta y los números de los fragmentos que el
 ha recuperado, y responde con el mismo formato que `POST /api/ask` del servidor. Toda la
 lógica está en `fundamenta.web.GenerationService`; este archivo solo la adapta a HTTP.
 
-Variables de entorno: FUNDAMENTA_PASSWORD (obligatoria), la clave del proveedor
+Variables de entorno: FUNDAMENTA_PASSWORD (opcional; sin ella, o con
+FUNDAMENTA_PUBLIC=1, la demo es pública), la clave del proveedor
 (ANTHROPIC_API_KEY o GEMINI_API_KEY, entre otras), FUNDAMENTA_LLM (por defecto, el
 proveedor de la clave configurada), FUNDAMENTA_RATE_LIMIT y FUNDAMENTA_ALLOWED_ORIGIN
 (origen de la página web, por defecto cualquiera). Ver docs/despliegue.md.
