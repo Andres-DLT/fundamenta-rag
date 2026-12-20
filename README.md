@@ -19,6 +19,10 @@ pieza.
 
 ![Interfaz de consulta de Fundamenta](docs/img/demo.png)
 
+## Prueba guiada
+
+Pregunta **¿Cuánto corresponde al día por dietas en Lisboa?** Abre la referencia a *Dietas* en la política de viajes y contrasta los **60 € diarios** con el texto original. Después pregunta por una ciudad ausente. Si aparece una cantidad sin respaldo, registra el caso como fallo aunque se muestre una cita. Compara la [demo web](web/) con el [motor en Python](fundamenta/).
+
 ## Qué hace
 
 - Busca combinando BM25 (palabras exactas) con embeddings multilingües, así encuentra
