@@ -1,5 +1,7 @@
 # Fundamenta
 
+[Panel del portafolio](https://andres-dlt.github.io/?lang=es) · [Ver ficha de fundamenta-rag](https://andres-dlt.github.io/?lang=es&q=fundamenta-rag)
+
 [![CI](https://github.com/Andres-DLT/fundamenta-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/Andres-DLT/fundamenta-rag/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
@@ -18,6 +20,10 @@ un cuaderno que se puede ejecutar y sus pruebas, para poder seguir cómo funcion
 pieza.
 
 ![Interfaz de consulta de Fundamenta](docs/img/demo.png)
+
+## Guía del código
+
+Para entender por qué se recuperó un pasaje, revisa la segmentación en [`fundamenta/chunking.py`](fundamenta/chunking.py), la selección en [`fundamenta/retriever.py`](fundamenta/retriever.py) y la integración en [`fundamenta/pipeline.py`](fundamenta/pipeline.py). Compara los pasajes antes de evaluar la respuesta generada.
 
 ## Prueba guiada
 
