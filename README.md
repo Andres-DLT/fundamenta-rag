@@ -1,6 +1,6 @@
 # Fundamenta
 
-**[Consultar la documentación de ejemplo](https://andres-dlt.github.io/fundamenta-rag/)** · [Ficha en el portafolio](https://andres-dlt.github.io/?lang=es&q=fundamenta-rag)
+**[Consultar la documentación de ejemplo](https://andres-dlt.github.io/fundamenta-rag/)** · [Ficha en el portafolio](https://andres-dlt.github.io/?lang=es&q=fundamenta-rag) · [English guide](README.en.md)
 
 Espera a que se descargue el modelo de búsqueda y elige una pregunta sugerida. El navegador compara su significado con los pasajes del índice. Mostrar esos pasajes por separado permite reconocer si falta información en la búsqueda o si el problema aparece al redactar la respuesta.
 
