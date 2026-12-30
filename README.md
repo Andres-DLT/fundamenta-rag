@@ -2,6 +2,8 @@
 
 [Panel del portafolio](https://andres-dlt.github.io/?lang=es) · [Ver ficha de fundamenta-rag](https://andres-dlt.github.io/?lang=es&q=fundamenta-rag)
 
+[Código](#guía-del-código) · [Inicio local](#probarlo) · [Pruebas](#pruebas) · [Módulos](#módulos)
+
 [![CI](https://github.com/Andres-DLT/fundamenta-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/Andres-DLT/fundamenta-rag/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
@@ -24,6 +26,10 @@ pieza.
 ## Guía del código
 
 Para entender por qué se recuperó un pasaje, revisa la segmentación en [`fundamenta/chunking.py`](fundamenta/chunking.py), la selección en [`fundamenta/retriever.py`](fundamenta/retriever.py) y la integración en [`fundamenta/pipeline.py`](fundamenta/pipeline.py). Compara los pasajes antes de evaluar la respuesta generada.
+
+### Comprobación práctica
+
+Para reproducir una respuesta, registra la pregunta, la colección, el modelo de búsqueda y el número de pasajes. Prueba primero la respuesta extractiva en `http://127.0.0.1:8000`. Así puedes comprobar la recuperación sin configurar una clave de generación.
 
 ## Prueba guiada
 
